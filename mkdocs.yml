@@ -118,6 +118,11 @@ nav:
       - JSON Schemas: schemas/json/index.md
       - Service Manifests: schemas/manifests/index.md
   - Guides:
+      - Quick Start: QUICK_START.md
+      - Tutorial (Step-by-Step): docs/guides/TUTORIAL.md
+      - Developer Guide: docs/guides/DEVELOPER_GUIDE.md
+      - DevOps Guide: docs/guides/DEVOPS_GUIDE.md
+      - Architect Guide: docs/guides/ARCHITECT_GUIDE.md
       - Getting Started: docs/guides/getting-started.md
       - Local Development: docs/guides/local-development.md
       - Testing Guide: docs/guides/testing.md

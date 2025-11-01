@@ -6,10 +6,14 @@ This repository contains comprehensive documentation for the InCarts microservic
 
 ## Quick Links
 
+- 🚀 **[Quick Start Guide](./QUICK_START.md)** - Document a service in 5 minutes
+- 📖 **[Full Tutorial](./docs/guides/TUTORIAL.md)** - Step-by-step walkthrough
+- 👨‍💻 **[Developer Guide](./docs/guides/DEVELOPER_GUIDE.md)** - API documentation in 10 minutes
+- ⚙️ **[DevOps Guide](./docs/guides/DEVOPS_GUIDE.md)** - Infrastructure documentation
+- 🏗️ **[Architect Guide](./docs/guides/ARCHITECT_GUIDE.md)** - Creating system diagrams
 - **Documentation Site**: [Deployed MkDocs Site](#) (Coming soon)
 - **API Specifications**: [OpenAPI Specs](./schemas/openapi/)
 - **Architecture Diagrams**: [System Architecture](./diagrams/architecture/)
-- **Getting Started**: [Developer Guide](./docs/guides/getting-started.md)
 
 ## Repository Structure
 
@@ -86,13 +90,31 @@ Built with **MkDocs + Material Theme**:
 
 ## Getting Started
 
-### Prerequisites
+### Choose Your Path
 
-- **Node.js** 22.x or higher
-- **pnpm** package manager
-- **Python** 3.8+ (for MkDocs)
+**New to documentation?** Start here:
+- 🚀 **[Quick Start Guide](./QUICK_START.md)** - Document any service in 5 minutes
 
-### Installation
+**Want to learn by example?** Try this:
+- 📖 **[Tutorial](./docs/guides/TUTORIAL.md)** - Real-world walkthrough using URL Shortener
+
+**Need role-specific guidance?** Pick your guide:
+- 👨‍💻 **Developers**: [API Documentation Guide](./docs/guides/DEVELOPER_GUIDE.md)
+- ⚙️ **DevOps/SRE**: [Infrastructure Documentation Guide](./docs/guides/DEVOPS_GUIDE.md)
+- 🏗️ **Architects**: [Diagram Creation Guide](./docs/guides/ARCHITECT_GUIDE.md)
+
+**Want all the details?** Read the full guide:
+- 📚 **[Contributing Guide](./CONTRIBUTING.md)** - Complete documentation standards
+
+### Preview the Documentation Site
+
+#### Prerequisites
+
+- **Python** 3.8+ for MkDocs
+- **Node.js** 18+ for validation tools (optional)
+- **pnpm** package manager (optional)
+
+#### Installation
 
 1. Clone the repository:
    ```bash
