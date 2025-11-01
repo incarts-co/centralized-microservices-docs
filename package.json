@@ -1,0 +1,68 @@
+{
+  "name": "incarts-microservices-docs",
+  "version": "1.0.0",
+  "description": "Centralized technical documentation for InCarts microservices",
+  "private": true,
+  "scripts": {
+    "docs:serve": "mkdocs serve",
+    "docs:build": "mkdocs build",
+    "docs:deploy": "mkdocs gh-deploy",
+    "validate:openapi": "redocly lint schemas/openapi/*.yaml",
+    "validate:json": "ajv validate --spec=draft7 -s schemas/json/*.json",
+    "validate:links": "find . -name '*.md' ! -path './node_modules/*' ! -path './site/*' -exec markdown-link-check {} \\;",
+    "validate:all": "pnpm run validate:openapi && pnpm run validate:links",
+    "lint:markdown": "markdownlint '**/*.md' --ignore node_modules --ignore site",
+    "format:check": "prettier --check '**/*.{md,yaml,yml,json}'",
+    "format:write": "prettier --write '**/*.{md,yaml,yml,json}'",
+    "precommit": "pnpm run validate:all && pnpm run lint:markdown",
+    "test": "pnpm run validate:all && pnpm run docs:build"
+  },
+  "keywords": [
+    "documentation",
+    "microservices",
+    "openapi",
+    "swagger",
+    "mkdocs",
+    "api-docs"
+  ],
+  "author": "InCarts Engineering Team",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@redocly/cli": "^1.10.0",
+    "ajv-cli": "^5.0.0",
+    "husky": "^9.0.11",
+    "lint-staged": "^15.2.0",
+    "markdown-link-check": "^3.12.1",
+    "markdownlint-cli": "^0.39.0",
+    "prettier": "^3.2.4"
+  },
+  "lint-staged": {
+    "*.md": [
+      "markdownlint --fix",
+      "prettier --write"
+    ],
+    "*.{yaml,yml,json}": [
+      "prettier --write"
+    ],
+    "schemas/openapi/*.yaml": [
+      "redocly lint"
+    ]
+  },
+  "prettier": {
+    "printWidth": 100,
+    "tabWidth": 2,
+    "useTabs": false,
+    "semi": true,
+    "singleQuote": false,
+    "trailingComma": "es5",
+    "bracketSpacing": true,
+    "arrowParens": "always",
+    "proseWrap": "preserve"
+  },
+  "markdownlint": {
+    "default": true,
+    "MD013": false,
+    "MD033": false,
+    "MD041": false
+  }
+}

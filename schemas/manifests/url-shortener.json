@@ -1,0 +1,315 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "service": {
+    "name": "url-shortener",
+    "displayName": "URL Shortener Service",
+    "description": "Powers InCarts smart links, QR redirects, campaign tracking, and retailer-aware product links with real-time availability checking for Walmart and Target",
+    "version": "1.4.5",
+    "type": "microservice",
+    "category": "api",
+    "status": "active",
+    "owner": {
+      "team": "API Team",
+      "email": "api-team@incarts.com",
+      "slack": "#team-api"
+    }
+  },
+  "repository": {
+    "url": "https://github.com/incarts-co/incarts-url-shortener",
+    "branch": "main",
+    "cicd": "https://github.com/incarts-co/incarts-url-shortener/actions"
+  },
+  "runtime": {
+    "language": "javascript",
+    "framework": "express",
+    "nodeVersion": "18.x",
+    "packageManager": "pnpm"
+  },
+  "api": {
+    "type": "REST",
+    "protocol": "HTTP/HTTPS",
+    "baseUrl": "https://in2carts.com",
+    "port": 8080,
+    "documentation": {
+      "openapi": "/schemas/openapi/url-shortener.yaml",
+      "jsonSchema": "/schemas/json/url-shortener.json",
+      "readme": "/services/url-shortener/README.md",
+      "swaggerUI": "https://in2carts.com/docs/api/"
+    }
+  },
+  "dependencies": {
+    "services": [
+      {
+        "name": "walmart-integration",
+        "type": "internal",
+        "required": false,
+        "endpoint": "${WALMART_API_BASE_URL}",
+        "purpose": "Walmart product availability checking and smart link selection"
+      },
+      {
+        "name": "target-integration",
+        "type": "internal",
+        "required": false,
+        "endpoint": "${TARGET_API_BASE_URL}",
+        "purpose": "Target product availability checking and smart link selection"
+      }
+    ],
+    "externalAPIs": [
+      {
+        "name": "Walmart Smart Select API",
+        "provider": "InCarts (Walmart integration backend)",
+        "endpoint": "https://walmart-api.incarts.com",
+        "authentication": "API Key",
+        "rateLimit": "1000 requests/minute",
+        "timeout": "800ms"
+      },
+      {
+        "name": "Target Smart Select API",
+        "provider": "InCarts (Target integration backend)",
+        "endpoint": "https://target-api.incarts.com",
+        "authentication": "API Key",
+        "timeout": "5s"
+      }
+    ],
+    "databases": [
+      {
+        "name": "firestore",
+        "type": "Google Firestore",
+        "version": "latest",
+        "purpose": "Link storage, analytics, click tracking, campaign data",
+        "collections": [
+          "links",
+          "urls",
+          "qrCodes",
+          "clicks",
+          "substitutions",
+          "walmartSelections",
+          "targetSelections"
+        ]
+      }
+    ],
+    "messageQueues": [],
+    "caches": []
+  },
+  "deployment": {
+    "environments": {
+      "development": {
+        "url": "https://incarts-us.web.app",
+        "cloudRun": "incarts-url-shortener-dev",
+        "region": "us-central1",
+        "minInstances": 0,
+        "maxInstances": 10
+      },
+      "production": {
+        "url": "https://in2carts.com",
+        "cloudRun": "incarts-url-shortener",
+        "region": "us-central1",
+        "minInstances": 1,
+        "maxInstances": 100
+      }
+    },
+    "containerization": {
+      "dockerImage": "gcr.io/incarts/incarts-url-shortener",
+      "dockerRegistry": "gcr.io",
+      "dockerfile": "./Dockerfile",
+      "baseImage": "node:18-alpine"
+    },
+    "orchestration": {
+      "type": "google-cloud-run",
+      "region": "us-central1",
+      "replicas": {
+        "min": 1,
+        "max": 100
+      },
+      "autoscaling": {
+        "enabled": true,
+        "cpuThreshold": 80,
+        "concurrency": 80
+      }
+    },
+    "hosting": {
+      "provider": "firebase-hosting",
+      "domains": [
+        "in2carts.com",
+        "incarts-us.web.app"
+      ],
+      "ssl": true,
+      "cdn": true
+    }
+  },
+  "monitoring": {
+    "healthCheck": "/health",
+    "metrics": null,
+    "logging": {
+      "level": "info",
+      "format": "json",
+      "destination": "google-cloud-logging"
+    },
+    "alerts": {
+      "errorRate": {
+        "threshold": "5%",
+        "window": "5m",
+        "severity": "critical"
+      },
+      "latency": {
+        "threshold": "2s",
+        "percentile": "p95",
+        "severity": "warning"
+      },
+      "smartLinkAPIFailures": {
+        "threshold": "10 failures/minute",
+        "severity": "critical"
+      },
+      "firestoreErrors": {
+        "threshold": "5 errors/minute",
+        "severity": "critical"
+      }
+    },
+    "dashboards": [
+      {
+        "name": "URL Shortener Overview",
+        "url": "https://console.cloud.google.com/run/detail/us-central1/incarts-url-shortener"
+      }
+    ]
+  },
+  "security": {
+    "authentication": {
+      "type": "none",
+      "provider": "public-api",
+      "note": "Public-facing redirect service, no authentication required"
+    },
+    "authorization": {
+      "type": "none",
+      "note": "Public API for URL redirects"
+    },
+    "encryption": {
+      "inTransit": "TLS 1.3",
+      "atRest": "Google-managed encryption"
+    },
+    "rateLimit": {
+      "requestsPerMinute": 10000,
+      "burstSize": 1000,
+      "strategy": "cloud-run-default"
+    },
+    "secrets": {
+      "walmartAPIKey": {
+        "location": "Google Secret Manager",
+        "rotationPolicy": "manual"
+      },
+      "targetAPIKey": {
+        "location": "Google Secret Manager",
+        "rotationPolicy": "manual"
+      },
+      "firebaseCredentials": {
+        "location": "Google Secret Manager",
+        "rotationPolicy": "manual"
+      }
+    }
+  },
+  "sla": {
+    "availability": "99.5%",
+    "responseTime": {
+      "p50": "100ms",
+      "p95": "500ms",
+      "p99": "2000ms"
+    },
+    "errorRate": "< 1%",
+    "smartLinkTimeout": "800ms (Walmart), 5s (Target)"
+  },
+  "performance": {
+    "throughput": {
+      "expected": "10000 requests/minute",
+      "peak": "50000 requests/minute"
+    },
+    "concurrency": {
+      "maxConnections": 80,
+      "containerConcurrency": 80
+    }
+  },
+  "features": {
+    "urlShortening": {
+      "enabled": true,
+      "description": "Create short URLs with auto-generated or custom IDs"
+    },
+    "campaignTracking": {
+      "enabled": true,
+      "description": "Associate URLs with campaigns and influencers for attribution"
+    },
+    "qrCodeSupport": {
+      "enabled": true,
+      "description": "Dedicated QR code redirect endpoint with analytics"
+    },
+    "walmartSmartLinks": {
+      "enabled": true,
+      "description": "Real-time Walmart product availability with backup selection",
+      "timeout": "800ms"
+    },
+    "targetSmartLinks": {
+      "enabled": true,
+      "description": "Real-time Target product availability with backup selection",
+      "timeout": "5s"
+    },
+    "mobileDeepLinking": {
+      "enabled": true,
+      "description": "iOS deep linking for Uber Eats, DoorDash, Instacart, Walmart, Amazon",
+      "platforms": ["iOS"]
+    },
+    "clickAnalytics": {
+      "enabled": true,
+      "description": "Track clicks with device, geo, referrer, and campaign attribution"
+    }
+  },
+  "documentation": {
+    "readme": "/services/url-shortener/README.md",
+    "architecture": "/diagrams/architecture/url-shortener.md",
+    "sequenceDiagrams": "/diagrams/sequence/url-shortener-flows.md",
+    "databaseSchema": "/diagrams/database/url-shortener-firestore.md",
+    "changelog": "https://github.com/incarts-co/incarts-url-shortener/blob/main/CHANGELOG.md",
+    "additionalDocs": [
+      "https://github.com/incarts-co/incarts-url-shortener/blob/main/walmart-availability-api.md",
+      "https://github.com/incarts-co/incarts-url-shortener/blob/main/QR-IMPLEMENTATION-REPORT.md",
+      "https://github.com/incarts-co/incarts-url-shortener/blob/main/cost-analysis.md"
+    ]
+  },
+  "contacts": {
+    "oncall": "https://pagerduty.com/schedules/url-shortener",
+    "escalation": "https://pagerduty.com/escalation-policies/api-team",
+    "primaryContact": "api-lead@incarts.com"
+  },
+  "compliance": {
+    "pci": false,
+    "gdpr": true,
+    "hipaa": false,
+    "dataRetention": {
+      "clickData": "90 days",
+      "linkData": "indefinite",
+      "analyticsData": "1 year"
+    }
+  },
+  "metadata": {
+    "createdAt": "2024-01-01T00:00:00Z",
+    "updatedAt": "2025-01-13T00:00:00Z",
+    "tags": [
+      "url-shortener",
+      "smart-links",
+      "campaign-tracking",
+      "qr-codes",
+      "walmart",
+      "target",
+      "analytics",
+      "production"
+    ],
+    "keywords": [
+      "url-shortener",
+      "redirect",
+      "campaign-tracking",
+      "smart-links",
+      "qr-codes",
+      "walmart-integration",
+      "target-integration",
+      "deep-linking",
+      "mobile-apps",
+      "click-analytics"
+    ]
+  }
+}

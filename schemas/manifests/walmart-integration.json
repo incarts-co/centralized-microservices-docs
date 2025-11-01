@@ -1,0 +1,261 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "service": {
+    "name": "walmart-integration",
+    "displayName": "Walmart Integration Service",
+    "description": "Handles all integrations with Walmart's external APIs including product search, inventory management, and order processing",
+    "version": "1.2.0",
+    "type": "microservice",
+    "category": "integration",
+    "status": "active",
+    "owner": {
+      "team": "Integrations Team",
+      "email": "integrations@incarts.com",
+      "slack": "#team-integrations"
+    }
+  },
+  "repository": {
+    "url": "https://github.com/incarts/walmart-integration",
+    "branch": "main",
+    "cicd": "https://github.com/incarts/walmart-integration/actions"
+  },
+  "runtime": {
+    "language": "typescript",
+    "framework": "express",
+    "nodeVersion": "22.x",
+    "packageManager": "pnpm"
+  },
+  "api": {
+    "type": "REST",
+    "protocol": "HTTP/HTTPS",
+    "baseUrl": "https://api.incarts.com/walmart",
+    "port": 3001,
+    "documentation": {
+      "openapi": "/schemas/openapi/walmart-integration.yaml",
+      "jsonSchema": "/schemas/json/walmart-integration.json",
+      "readme": "/services/walmart-integration/README.md"
+    }
+  },
+  "dependencies": {
+    "services": [
+      {
+        "name": "auth-service",
+        "type": "internal",
+        "required": true,
+        "endpoint": "https://api.incarts.com/auth",
+        "purpose": "JWT token validation"
+      },
+      {
+        "name": "product-service",
+        "type": "internal",
+        "required": false,
+        "endpoint": "https://api.incarts.com/products",
+        "purpose": "Product catalog synchronization"
+      }
+    ],
+    "externalAPIs": [
+      {
+        "name": "Walmart Partner API",
+        "provider": "Walmart",
+        "endpoint": "https://developer.api.walmart.com",
+        "authentication": "OAuth2",
+        "rateLimit": "1000 requests/minute",
+        "documentation": "https://developer.walmart.com/doc/us/us-mp/us-mp-api"
+      }
+    ],
+    "databases": [
+      {
+        "name": "walmart-db",
+        "type": "PostgreSQL",
+        "version": "14.x",
+        "purpose": "Product cache, sync history, order tracking"
+      }
+    ],
+    "messageQueues": [
+      {
+        "name": "rabbitmq",
+        "type": "RabbitMQ",
+        "version": "3.x",
+        "purpose": "Background jobs for inventory sync and order processing"
+      }
+    ],
+    "caches": [
+      {
+        "name": "redis",
+        "type": "Redis",
+        "version": "7.x",
+        "purpose": "OAuth token caching, response caching, rate limiting"
+      }
+    ]
+  },
+  "deployment": {
+    "environments": {
+      "development": {
+        "url": "http://localhost:3001",
+        "database": "walmart_dev",
+        "replicas": 1
+      },
+      "staging": {
+        "url": "https://staging-api.incarts.com/walmart",
+        "database": "walmart_staging",
+        "replicas": 2
+      },
+      "production": {
+        "url": "https://api.incarts.com/walmart",
+        "database": "walmart_prod",
+        "replicas": 4
+      }
+    },
+    "containerization": {
+      "dockerImage": "incarts/walmart-integration",
+      "dockerRegistry": "docker.io",
+      "dockerfile": "./Dockerfile",
+      "baseImage": "node:22-alpine"
+    },
+    "orchestration": {
+      "type": "kubernetes",
+      "namespace": "incarts-integrations",
+      "replicas": {
+        "min": 2,
+        "max": 10
+      },
+      "autoscaling": {
+        "enabled": true,
+        "cpuThreshold": 70,
+        "memoryThreshold": 80
+      }
+    }
+  },
+  "monitoring": {
+    "healthCheck": "/health",
+    "metrics": "/metrics",
+    "logging": {
+      "level": "info",
+      "format": "json",
+      "destination": "cloudwatch"
+    },
+    "alerts": {
+      "errorRate": {
+        "threshold": "5%",
+        "window": "5m",
+        "severity": "critical"
+      },
+      "latency": {
+        "threshold": "500ms",
+        "percentile": "p95",
+        "severity": "warning"
+      },
+      "walmartAPIErrors": {
+        "threshold": "10 errors/minute",
+        "severity": "critical"
+      },
+      "syncJobFailures": {
+        "threshold": "3 consecutive failures",
+        "severity": "critical"
+      }
+    },
+    "dashboards": [
+      {
+        "name": "Walmart Integration Overview",
+        "url": "https://monitoring.incarts.com/dashboards/walmart"
+      }
+    ]
+  },
+  "security": {
+    "authentication": {
+      "type": "JWT",
+      "provider": "InCarts Auth Service",
+      "tokenExpiry": "1h"
+    },
+    "authorization": {
+      "type": "RBAC",
+      "roles": [
+        "admin",
+        "integration-service",
+        "readonly"
+      ]
+    },
+    "encryption": {
+      "inTransit": "TLS 1.3",
+      "atRest": "AES-256"
+    },
+    "rateLimit": {
+      "requestsPerMinute": 1000,
+      "burstSize": 100,
+      "strategy": "sliding-window"
+    },
+    "secrets": {
+      "walmartAPIKey": {
+        "location": "AWS Secrets Manager",
+        "rotationPolicy": "90 days"
+      },
+      "walmartAPISecret": {
+        "location": "AWS Secrets Manager",
+        "rotationPolicy": "90 days"
+      },
+      "databasePassword": {
+        "location": "AWS Secrets Manager",
+        "rotationPolicy": "30 days"
+      }
+    }
+  },
+  "sla": {
+    "availability": "99.9%",
+    "responseTime": {
+      "p50": "100ms",
+      "p95": "500ms",
+      "p99": "1000ms"
+    },
+    "errorRate": "< 1%",
+    "dataFreshness": "5 minutes for inventory sync"
+  },
+  "performance": {
+    "throughput": {
+      "expected": "1000 requests/minute",
+      "peak": "5000 requests/minute"
+    },
+    "concurrency": {
+      "maxConnections": 1000,
+      "connectionPoolSize": 20
+    }
+  },
+  "documentation": {
+    "readme": "/services/walmart-integration/README.md",
+    "architecture": "/diagrams/architecture/walmart-integration.md",
+    "sequenceDiagrams": "/diagrams/sequence/walmart-product-search.md",
+    "runbook": "/services/walmart-integration/runbook.md",
+    "changelog": "/services/walmart-integration/CHANGELOG.md"
+  },
+  "contacts": {
+    "oncall": "https://pagerduty.com/schedules/walmart-integration",
+    "escalation": "https://pagerduty.com/escalation-policies/integrations",
+    "primaryContact": "integrations-lead@incarts.com"
+  },
+  "compliance": {
+    "pci": false,
+    "gdpr": true,
+    "hipaa": false,
+    "dataRetention": {
+      "productData": "indefinite",
+      "syncLogs": "90 days",
+      "errorLogs": "30 days"
+    }
+  },
+  "metadata": {
+    "createdAt": "2024-06-01T00:00:00Z",
+    "updatedAt": "2025-01-01T00:00:00Z",
+    "tags": [
+      "integration",
+      "external-api",
+      "walmart",
+      "e-commerce",
+      "production"
+    ],
+    "keywords": [
+      "walmart",
+      "product-search",
+      "inventory-sync",
+      "order-management"
+    ]
+  }
+}

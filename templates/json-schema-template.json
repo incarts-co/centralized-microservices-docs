@@ -1,0 +1,140 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://incarts.com/schemas/[service-name]/[resource].json",
+  "title": "[Resource] Schema",
+  "description": "JSON Schema for [Resource] data model in [Service Name]",
+  "type": "object",
+  "required": [
+    "id",
+    "name"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique identifier for the resource",
+      "examples": [
+        "123e4567-e89b-12d3-a456-426614174000"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "description": "Name of the resource",
+      "minLength": 1,
+      "maxLength": 255,
+      "examples": [
+        "Example Resource"
+      ]
+    },
+    "description": {
+      "type": "string",
+      "description": "Optional description",
+      "maxLength": 1000
+    },
+    "status": {
+      "type": "string",
+      "description": "Current status of the resource",
+      "enum": [
+        "active",
+        "inactive",
+        "pending",
+        "archived"
+      ],
+      "default": "active"
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Additional metadata as key-value pairs",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "tags": {
+      "type": "array",
+      "description": "Tags associated with the resource",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when the resource was created"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when the resource was last updated"
+    },
+    "createdBy": {
+      "type": "string",
+      "description": "User ID who created the resource"
+    },
+    "updatedBy": {
+      "type": "string",
+      "description": "User ID who last updated the resource"
+    }
+  },
+  "additionalProperties": false,
+  "examples": [
+    {
+      "id": "123e4567-e89b-12d3-a456-426614174000",
+      "name": "Example Resource",
+      "description": "This is an example resource",
+      "status": "active",
+      "metadata": {
+        "source": "manual",
+        "priority": "high"
+      },
+      "tags": [
+        "example",
+        "template"
+      ],
+      "createdAt": "2025-01-01T00:00:00Z",
+      "updatedAt": "2025-01-01T00:00:00Z",
+      "createdBy": "user-123",
+      "updatedBy": "user-123"
+    }
+  ],
+  "definitions": {
+    "Address": {
+      "type": "object",
+      "description": "Physical address schema (example of nested definition)",
+      "required": [
+        "street",
+        "city",
+        "state",
+        "zipCode"
+      ],
+      "properties": {
+        "street": {
+          "type": "string",
+          "description": "Street address"
+        },
+        "city": {
+          "type": "string",
+          "description": "City name"
+        },
+        "state": {
+          "type": "string",
+          "description": "State or province",
+          "minLength": 2,
+          "maxLength": 2
+        },
+        "zipCode": {
+          "type": "string",
+          "description": "Postal/ZIP code",
+          "pattern": "^[0-9]{5}(-[0-9]{4})?$"
+        },
+        "country": {
+          "type": "string",
+          "description": "Country code",
+          "default": "US",
+          "minLength": 2,
+          "maxLength": 2
+        }
+      }
+    }
+  }
+}

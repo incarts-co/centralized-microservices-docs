@@ -1,0 +1,327 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://incarts.com/schemas/url-shortener/link.json",
+  "title": "Short Link Schema",
+  "description": "JSON Schema for short link data model in InCarts URL Shortener",
+  "type": "object",
+  "required": [
+    "shortId",
+    "longLink",
+    "shortLink"
+  ],
+  "properties": {
+    "shortId": {
+      "type": "string",
+      "description": "Unique short identifier for the URL",
+      "minLength": 4,
+      "maxLength": 50,
+      "pattern": "^[a-zA-Z0-9-_]+$",
+      "examples": [
+        "xY3kL9",
+        "summer-sale"
+      ]
+    },
+    "longLink": {
+      "type": "string",
+      "format": "uri",
+      "description": "Original long URL to redirect to",
+      "examples": [
+        "https://www.walmart.com/sc/cart/addToCart?items=12345",
+        "https://www.target.com/p/-/A-87654321"
+      ]
+    },
+    "shortLink": {
+      "type": "string",
+      "format": "uri",
+      "description": "Full short URL including domain",
+      "examples": [
+        "https://in2carts.com/xY3kL9"
+      ]
+    },
+    "projectId": {
+      "type": "string",
+      "description": "Project identifier for grouping links",
+      "examples": [
+        "marketing-2025",
+        "influencer-program"
+      ]
+    },
+    "linkType": {
+      "type": "string",
+      "description": "Type of link",
+      "enum": [
+        "link",
+        "product",
+        "campaign",
+        "qr"
+      ],
+      "default": "link"
+    },
+    "linkDocId": {
+      "type": ["string", "null"],
+      "description": "External document reference ID"
+    },
+    "linkTags": {
+      "type": "array",
+      "description": "Tags for categorizing the link",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true,
+      "examples": [
+        ["summer", "sale", "grocery"]
+      ]
+    },
+    "linkactiveflag": {
+      "type": "boolean",
+      "description": "Whether the link is active",
+      "default": true
+    },
+    "customUrl": {
+      "type": "string",
+      "format": "uri",
+      "description": "Fallback URL when link is inactive or smart link fails"
+    },
+    "useBackups": {
+      "type": "boolean",
+      "description": "Enable backup product selection for smart links",
+      "default": false
+    },
+    "backupProducts": {
+      "type": "array",
+      "description": "Backup products for Walmart/Target smart links",
+      "items": {
+        "$ref": "#/definitions/BackupProduct"
+      }
+    },
+    "allowPdp": {
+      "type": "boolean",
+      "description": "Allow product detail page as fallback",
+      "default": false
+    },
+    "storeId": {
+      "type": "string",
+      "description": "Preferred store ID for retailer smart links",
+      "examples": [
+        "1771",
+        "2845"
+      ]
+    },
+    "cartUrlOptions": {
+      "type": "object",
+      "description": "Walmart cart URL options",
+      "properties": {
+        "quantity": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "fulfillmentOption": {
+          "type": "string",
+          "enum": ["PICKUP", "DELIVERY", "SHIPPING"]
+        }
+      }
+    },
+    "analyticsMetadata": {
+      "type": "object",
+      "description": "Additional analytics tracking metadata",
+      "additionalProperties": true
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when link was created"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when link was last updated"
+    }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "BackupProduct": {
+      "type": "object",
+      "required": ["productId"],
+      "properties": {
+        "productId": {
+          "type": "string",
+          "description": "Product identifier (SKU, item ID)"
+        },
+        "retailer": {
+          "type": "string",
+          "enum": ["walmart", "target"],
+          "description": "Retailer for this product"
+        },
+        "priority": {
+          "type": "integer",
+          "description": "Priority order (lower number = higher priority)",
+          "minimum": 1
+        },
+        "name": {
+          "type": "string",
+          "description": "Product name for reference"
+        }
+      }
+    },
+    "ClickRecord": {
+      "type": "object",
+      "description": "Click analytics record",
+      "required": ["shortId", "timestamp"],
+      "properties": {
+        "shortId": {
+          "type": "string"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "ipAddress": {
+          "type": "string",
+          "description": "Client IP address"
+        },
+        "userAgent": {
+          "type": "string",
+          "description": "Browser user agent string"
+        },
+        "deviceType": {
+          "type": "string",
+          "enum": ["phone", "tablet", "desktop", "bot"],
+          "description": "Detected device type"
+        },
+        "referrer": {
+          "type": "string",
+          "description": "HTTP referrer URL"
+        },
+        "sourceType": {
+          "type": "string",
+          "enum": ["link", "qr"],
+          "description": "Click source type"
+        },
+        "qrCodeId": {
+          "type": "string",
+          "description": "QR code identifier (if sourceType is qr)"
+        },
+        "campaignId": {
+          "type": "string",
+          "description": "Associated campaign ID"
+        },
+        "influencerId": {
+          "type": "string",
+          "description": "Associated influencer ID"
+        },
+        "geoipData": {
+          "type": "object",
+          "description": "Geolocation data (added asynchronously)",
+          "properties": {
+            "country": {"type": "string"},
+            "region": {"type": "string"},
+            "city": {"type": "string"},
+            "postal": {"type": "string"},
+            "location": {
+              "type": "object",
+              "properties": {
+                "latitude": {"type": "number"},
+                "longitude": {"type": "number"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "QRCode": {
+      "type": "object",
+      "description": "QR code record",
+      "required": ["qrCodeId", "shortId"],
+      "properties": {
+        "qrCodeId": {
+          "type": "string",
+          "description": "Unique QR code identifier"
+        },
+        "shortId": {
+          "type": "string",
+          "description": "Associated short link ID"
+        },
+        "campaignId": {
+          "type": "string"
+        },
+        "influencerId": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "Substitution": {
+      "type": "object",
+      "description": "Product substitution record",
+      "required": ["shortId", "retailer", "originalProductId", "timestamp"],
+      "properties": {
+        "shortId": {
+          "type": "string"
+        },
+        "retailer": {
+          "type": "string",
+          "enum": ["walmart", "target"]
+        },
+        "originalProductId": {
+          "type": "string",
+          "description": "Original requested product ID"
+        },
+        "selectedProductId": {
+          "type": "string",
+          "description": "Product ID that was selected (could be original or backup)"
+        },
+        "reason": {
+          "type": "string",
+          "enum": ["unavailable", "out_of_stock", "timeout", "api_error"],
+          "description": "Reason for substitution"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "zipCode": {
+          "type": "string",
+          "description": "ZIP code used for availability check"
+        },
+        "storeId": {
+          "type": "string",
+          "description": "Store ID used for availability check"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "shortId": "summer-sale",
+      "longLink": "https://www.walmart.com/sc/cart/addToCart?items=12345",
+      "shortLink": "https://in2carts.com/summer-sale",
+      "projectId": "summer-2025",
+      "linkType": "campaign",
+      "linkTags": ["summer", "grocery", "sale"],
+      "linkactiveflag": true,
+      "useBackups": true,
+      "backupProducts": [
+        {
+          "productId": "67890",
+          "retailer": "walmart",
+          "priority": 1,
+          "name": "Backup Product 1"
+        }
+      ],
+      "allowPdp": true,
+      "storeId": "1771",
+      "cartUrlOptions": {
+        "quantity": 1,
+        "fulfillmentOption": "PICKUP"
+      },
+      "analyticsMetadata": {
+        "source": "email-campaign"
+      },
+      "createdAt": "2025-01-01T00:00:00Z",
+      "updatedAt": "2025-01-13T10:30:00Z"
+    }
+  ]
+}

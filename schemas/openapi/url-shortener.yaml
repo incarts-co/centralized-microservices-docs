@@ -1,0 +1,525 @@
+openapi: 3.1.0
+info:
+  title: InCarts URL Shortener API
+  description: |
+    URL shortening service with campaign tracking, QR code support, and smart link functionality.
+
+    ## Features
+    - Create short URLs with custom or auto-generated IDs
+    - Campaign and influencer tracking
+    - QR code redirect handling
+    - Walmart and Target Smart Links with backup products
+    - Mobile app deep linking support
+    - Click analytics and geolocation tracking
+
+    ## Base URL
+    Production: `https://in2carts.com`
+
+  version: 1.0.0
+  contact:
+    name: InCarts Support
+    email: support@incarts.com
+  license:
+    name: Proprietary
+
+servers:
+  - url: https://in2carts.com
+    description: Production server
+  - url: http://localhost:8080
+    description: Local development server
+
+tags:
+  - name: URL Management
+    description: Endpoints for creating and managing short URLs
+  - name: Campaign
+    description: Campaign and influencer tracking endpoints
+  - name: Redirect
+    description: URL redirect endpoints
+  - name: Health
+    description: Service health monitoring
+
+paths:
+  /health:
+    get:
+      tags:
+        - Health
+      summary: Health check endpoint
+      description: Returns the service status and basic information
+      operationId: getHealth
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+              example:
+                status: "OK"
+                version: "1.0.0"
+                environment: "production"
+                timestamp: "2025-01-13T10:30:00.000Z"
+
+  /shorten:
+    post:
+      tags:
+        - URL Management
+      summary: Create a short URL
+      description: |
+        Creates a new short URL that redirects to the provided original URL.
+        Optionally accepts a custom short ID for vanity URLs.
+      operationId: shortenURL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShortenRequest'
+            examples:
+              basic:
+                summary: Basic URL shortening
+                value:
+                  originalURL: "https://www.example.com/very/long/path"
+                  projectId: "my-project"
+                  linkType: "link"
+              vanity:
+                summary: Custom vanity URL
+                value:
+                  originalURL: "https://www.example.com/sale"
+                  customShortId: "summer-sale"
+                  projectId: "marketing"
+                  linkType: "campaign"
+                  linkTags: ["summer", "promotion"]
+      responses:
+        '200':
+          description: URL successfully shortened
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShortenResponse'
+              example:
+                shortURL: "https://in2carts.com/xY3kL9"
+                shortId: "xY3kL9"
+        '400':
+          description: Invalid request parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /associate:
+    post:
+      tags:
+        - Campaign
+      summary: Associate URL with campaign
+      description: |
+        Associates an existing short URL with a campaign and influencer for tracking purposes.
+        This allows the same short URL to be used by multiple influencers in different campaigns.
+      operationId: associateURLWithCampaign
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssociateRequest'
+            example:
+              shortId: "xY3kL9"
+              campaignId: "summer-sale-2025"
+              influencerId: "johndoe"
+              startDate: "2025-01-01"
+              endDate: "2025-01-31"
+      responses:
+        '200':
+          description: Successfully associated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              example:
+                message: "URL associated with campaign successfully"
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /generateCampaignURL:
+    post:
+      tags:
+        - Campaign
+      summary: Generate campaign-specific URL
+      description: |
+        Creates a new campaign-specific short URL that tracks clicks for a specific
+        campaign and influencer combination. This generates a unique URL for attribution.
+      operationId: generateCampaignURL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignURLRequest'
+            example:
+              shortURL: "https://in2carts.com/xY3kL9"
+              campaignId: "summer-sale-2025"
+              influencerId: "johndoe"
+      responses:
+        '200':
+          description: Campaign URL generated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  campaignURL:
+                    type: string
+                    format: uri
+              example:
+                campaignURL: "https://in2carts.com/cP4mN2"
+        '400':
+          description: Missing required parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /qr/{qrCodeId}:
+    get:
+      tags:
+        - Redirect
+      summary: QR code redirect
+      description: |
+        Handles QR code scans with specific attribution tracking.
+        Records the scan as a QR source type and redirects to the associated URL.
+      operationId: qrRedirect
+      parameters:
+        - name: qrCodeId
+          in: path
+          required: true
+          description: The QR code identifier
+          schema:
+            type: string
+      responses:
+        '200':
+          description: HTML page for mobile deep linking (iOS devices)
+          content:
+            text/html:
+              schema:
+                type: string
+        '302':
+          description: Redirect to original URL
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+              description: The original URL to redirect to
+        '404':
+          description: QR code not found
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: "QR code not found"
+        '500':
+          description: Internal server error
+          content:
+            text/plain:
+              schema:
+                type: string
+        '504':
+          description: Request timeout
+          content:
+            text/plain:
+              schema:
+                type: string
+
+  /{shortId}:
+    get:
+      tags:
+        - Redirect
+      summary: URL redirect
+      description: |
+        Main redirect endpoint that handles short URL clicks.
+
+        ## Features:
+        - Records click analytics (IP, user agent, device type, referrer)
+        - Handles inactive links with custom redirect URLs
+        - Detects mobile apps and provides deep linking for iOS
+        - Supports Walmart and Target Smart Links with backup product selection
+        - Tracks geolocation data asynchronously
+
+        ## Mobile App Detection:
+        For supported apps (Uber Eats, DoorDash, Instacart, Walmart, Amazon),
+        iOS devices receive an HTML page with app deep linking instead of direct redirect.
+      operationId: redirectURL
+      parameters:
+        - name: shortId
+          in: path
+          required: true
+          description: The short URL identifier
+          schema:
+            type: string
+          example: "xY3kL9"
+        - name: zip
+          in: query
+          required: false
+          description: ZIP code used for smart-link availability checks (Walmart & Target)
+          schema:
+            type: string
+          example: "10001"
+        - name: storeId
+          in: query
+          required: false
+          description: Preferred store identifier for retailer smart links when applicable
+          schema:
+            type: string
+          example: "1771"
+      responses:
+        '200':
+          description: HTML page for mobile app deep linking (iOS devices with app URLs)
+          content:
+            text/html:
+              schema:
+                type: string
+              example: |
+                <!DOCTYPE html>
+                <html>
+                <head><title>Uber Eats</title></head>
+                <body>
+                  <a href="ubereats://..." class="continue-app">Continue in app</a>
+                  <a href="https://ubereats.com/..." class="browser-link">Continue in browser</a>
+                </body>
+                </html>
+        '302':
+          description: Redirect to original URL
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+              description: The original URL to redirect to
+        '404':
+          description: URL not found
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: "URL not found"
+        '500':
+          description: Internal server error
+          content:
+            text/plain:
+              schema:
+                type: string
+        '504':
+          description: Request timeout
+          content:
+            text/plain:
+              schema:
+                type: string
+
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      required:
+        - status
+        - version
+        - environment
+        - timestamp
+      properties:
+        status:
+          type: string
+          enum: [OK, ERROR]
+          description: Service health status
+        version:
+          type: string
+          description: Application version from package.json
+        environment:
+          type: string
+          description: Current environment (development, test, production)
+        timestamp:
+          type: string
+          format: date-time
+          description: Current server timestamp
+
+    ShortenRequest:
+      type: object
+      required:
+        - originalURL
+      properties:
+        originalURL:
+          type: string
+          format: uri
+          description: The long URL to be shortened
+          example: "https://www.example.com/very/long/path?param=value"
+        projectId:
+          type: string
+          description: Project identifier for grouping URLs
+          example: "my-project"
+        linkType:
+          type: string
+          description: Type of link (link, campaign, product, etc.)
+          default: "link"
+          example: "link"
+        linkDocId:
+          type: string
+          nullable: true
+          description: Document ID reference for the link
+        linkTags:
+          type: array
+          items:
+            type: string
+          description: Tags for categorizing the link
+          example: ["summer", "sale", "promotion"]
+        customShortId:
+          type: string
+          pattern: "^[a-zA-Z0-9-_]+$"
+          description: Custom short ID for vanity URLs (must be unique)
+          example: "summer-sale"
+
+    ShortenResponse:
+      type: object
+      required:
+        - shortURL
+        - shortId
+      properties:
+        shortURL:
+          type: string
+          format: uri
+          description: The complete shortened URL
+          example: "https://in2carts.com/xY3kL9"
+        shortId:
+          type: string
+          description: The short identifier portion
+          example: "xY3kL9"
+
+    AssociateRequest:
+      type: object
+      required:
+        - shortId
+        - campaignId
+        - influencerId
+      properties:
+        shortId:
+          type: string
+          description: The short URL identifier to associate
+        campaignId:
+          type: string
+          description: Campaign identifier
+        influencerId:
+          type: string
+          description: Influencer identifier
+        startDate:
+          type: string
+          format: date
+          description: Campaign start date
+        endDate:
+          type: string
+          format: date
+          description: Campaign end date
+
+    CampaignURLRequest:
+      type: object
+      required:
+        - shortURL
+        - campaignId
+        - influencerId
+      properties:
+        shortURL:
+          type: string
+          format: uri
+          description: The original short URL
+        campaignId:
+          type: string
+          description: Campaign identifier
+        influencerId:
+          type: string
+          description: Influencer identifier
+
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          description: Error message
+          example: "Failed to shorten URL"
+        details:
+          type: string
+          description: Additional error details
+        code:
+          type: string
+          description: Error code for debugging
+
+    ClickRecord:
+      type: object
+      description: Click analytics data stored in Firestore
+      properties:
+        shortId:
+          type: string
+          description: Short URL identifier
+        timestamp:
+          type: string
+          format: date-time
+          description: Click timestamp
+        ipAddress:
+          type: string
+          description: Client IP address
+        userAgent:
+          type: string
+          description: Browser user agent
+        deviceType:
+          type: string
+          description: Device type (phone, tablet, desktop, etc.)
+        referrer:
+          type: string
+          description: HTTP referrer
+        sourceType:
+          type: string
+          enum: [link, qr]
+          description: Click source type
+        qrCodeId:
+          type: string
+          description: QR code identifier (if sourceType is qr)
+        campaignId:
+          type: string
+          description: Associated campaign ID
+        influencerId:
+          type: string
+          description: Associated influencer ID
+        geoipData:
+          type: object
+          description: Geolocation data (added asynchronously)
+          properties:
+            country:
+              type: string
+            region:
+              type: string
+            city:
+              type: string
+            postal:
+              type: string
+            location:
+              type: object
+              properties:
+                latitude:
+                  type: number
+                longitude:
+                  type: number

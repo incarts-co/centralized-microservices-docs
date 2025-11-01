@@ -1,0 +1,62 @@
+# MkDocs build output
+site/
+
+# Node modules
+node_modules/
+package-lock.json
+pnpm-lock.yaml
+
+# Python virtual environment
+venv/
+env/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+*.log
+logs/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Build artifacts
+dist/
+build/
+*.egg-info/
+
+# Coverage reports
+.coverage
+coverage/
+htmlcov/
+
+# Cache
+.cache/
+.pytest_cache/
+
+# MkDocs Material overrides
+overrides/
+
+# Backup files
+*.bak
+*.backup

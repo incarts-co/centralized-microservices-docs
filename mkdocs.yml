@@ -1,0 +1,162 @@
+site_name: InCarts Microservices Documentation
+site_description: Centralized technical documentation for all InCarts microservices
+site_author: InCarts Engineering Team
+site_url: https://your-docs-site.com
+
+# Repository
+repo_name: incarts/centralized-micro-services-docs
+repo_url: https://github.com/incarts/centralized-micro-services-docs
+edit_uri: edit/main/docs/
+
+# Theme Configuration
+theme:
+  name: material
+  palette:
+    # Light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    # Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.instant      # Instant loading
+    - navigation.tracking     # Anchor tracking
+    - navigation.tabs         # Top-level sections as tabs
+    - navigation.tabs.sticky  # Sticky tabs
+    - navigation.sections     # Show sections in sidebar
+    - navigation.expand       # Expand all sections by default
+    - navigation.indexes      # Section index pages
+    - navigation.top          # Back to top button
+    - search.suggest          # Search suggestions
+    - search.highlight        # Highlight search terms
+    - search.share            # Share search results
+    - toc.follow              # TOC follows scroll
+    - content.code.copy       # Copy code button
+    - content.code.annotate   # Code annotations
+  icon:
+    repo: fontawesome/brands/github
+  logo: assets/logo.png
+  favicon: assets/favicon.ico
+
+# Plugins
+plugins:
+  - search:
+      lang: en
+      separator: '[\s\-\.]+'
+  - mermaid2                  # Mermaid diagrams
+  - swagger-ui-tag            # OpenAPI/Swagger UI integration
+  - git-revision-date-localized:
+      enable_creation_date: true
+      type: timeago
+
+# Extensions
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - toc:
+      permalink: true
+      toc_depth: 3
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.betterem:
+      smart_enable: all
+  - pymdownx.caret
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.mark
+  - pymdownx.smartsymbols
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.tilde
+
+# Navigation
+nav:
+  - Home: index.md
+  - Architecture:
+      - Overview: docs/architecture/overview.md
+      - System Design: docs/architecture/system-design.md
+      - Data Flow: docs/architecture/data-flow.md
+      - Service Communication: docs/architecture/service-communication.md
+  - Microservices:
+      - Overview: services/index.md
+      - Walmart Integration: services/walmart-integration/README.md
+      - URL Shortener: services/url-shortener/README.md
+      - Target Integration: services/target-integration/README.md
+      - Instacart Integration: services/instacart-integration/README.md
+      - Pages API: services/pages-api/README.md
+  - API Specifications:
+      - OpenAPI Specs: schemas/openapi/index.md
+      - JSON Schemas: schemas/json/index.md
+      - Service Manifests: schemas/manifests/index.md
+  - Guides:
+      - Getting Started: docs/guides/getting-started.md
+      - Local Development: docs/guides/local-development.md
+      - Testing Guide: docs/guides/testing.md
+      - Deployment: docs/guides/deployment.md
+      - Debugging: docs/guides/debugging.md
+  - Infrastructure:
+      - Environments: docs/infrastructure/environments.md
+      - Docker Setup: docs/infrastructure/docker.md
+      - CI/CD Pipeline: docs/infrastructure/ci-cd.md
+      - Monitoring & Logging: docs/infrastructure/monitoring.md
+  - Standards:
+      - API Design: docs/standards/api-design.md
+      - Naming Conventions: docs/standards/naming-conventions.md
+      - Error Handling: docs/standards/error-handling.md
+      - Security Guidelines: docs/standards/security.md
+      - Logging Standards: docs/standards/logging.md
+  - Diagrams:
+      - Architecture: diagrams/architecture/README.md
+      - Sequence Flows: diagrams/sequence/README.md
+      - Database Schemas: diagrams/database/README.md
+      - Infrastructure: diagrams/infrastructure/README.md
+  - Examples:
+      - Code Examples: docs/examples/index.md
+
+# Extra
+extra:
+  version:
+    provider: mike
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/incarts
+    - icon: fontawesome/brands/docker
+      link: https://hub.docker.com/u/incarts
+  generator: false  # Remove "Made with Material for MkDocs"
+
+# Extra CSS
+extra_css:
+  - stylesheets/extra.css
+
+# Extra JavaScript
+extra_javascript:
+  - javascripts/extra.js

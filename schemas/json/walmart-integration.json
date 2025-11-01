@@ -1,0 +1,419 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://incarts.com/schemas/walmart-integration/product.json",
+  "title": "Walmart Product Schema",
+  "description": "JSON Schema for Walmart product data model",
+  "type": "object",
+  "required": [
+    "id",
+    "walmartSku",
+    "name",
+    "price",
+    "currency"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Internal product identifier",
+      "pattern": "^walmart-[0-9]+$",
+      "examples": [
+        "walmart-12345"
+      ]
+    },
+    "walmartSku": {
+      "type": "string",
+      "description": "Walmart Stock Keeping Unit",
+      "minLength": 1,
+      "maxLength": 50,
+      "examples": [
+        "12345",
+        "SKU-ABC-123"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "description": "Product name",
+      "minLength": 1,
+      "maxLength": 500,
+      "examples": [
+        "Organic Whole Milk"
+      ]
+    },
+    "description": {
+      "type": "string",
+      "description": "Full product description",
+      "maxLength": 5000
+    },
+    "price": {
+      "type": "number",
+      "description": "Product price",
+      "minimum": 0,
+      "multipleOf": 0.01,
+      "examples": [
+        4.99,
+        12.50
+      ]
+    },
+    "currency": {
+      "type": "string",
+      "description": "ISO 4217 currency code",
+      "enum": [
+        "USD",
+        "CAD"
+      ],
+      "default": "USD"
+    },
+    "inStock": {
+      "type": "boolean",
+      "description": "Whether the product is currently in stock",
+      "default": false
+    },
+    "stockQuantity": {
+      "type": "integer",
+      "description": "Available stock quantity",
+      "minimum": 0
+    },
+    "imageUrl": {
+      "type": "string",
+      "format": "uri",
+      "description": "URL to product image",
+      "examples": [
+        "https://i5.walmartimages.com/image.jpg"
+      ]
+    },
+    "imageUrls": {
+      "type": "array",
+      "description": "Additional product images",
+      "items": {
+        "type": "string",
+        "format": "uri"
+      },
+      "maxItems": 10
+    },
+    "category": {
+      "type": "string",
+      "description": "Product category",
+      "examples": [
+        "Dairy",
+        "Beverages",
+        "Snacks"
+      ]
+    },
+    "categoryPath": {
+      "type": "array",
+      "description": "Full category hierarchy",
+      "items": {
+        "type": "string"
+      },
+      "examples": [
+        [
+          "Food",
+          "Dairy",
+          "Milk"
+        ]
+      ]
+    },
+    "brand": {
+      "type": "string",
+      "description": "Product brand",
+      "maxLength": 100,
+      "examples": [
+        "Horizon",
+        "Great Value"
+      ]
+    },
+    "manufacturer": {
+      "type": "string",
+      "description": "Product manufacturer",
+      "maxLength": 200
+    },
+    "upc": {
+      "type": "string",
+      "description": "Universal Product Code",
+      "pattern": "^[0-9]{12}$",
+      "examples": [
+        "012345678905"
+      ]
+    },
+    "weight": {
+      "type": "object",
+      "description": "Product weight",
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "oz",
+            "lb",
+            "g",
+            "kg"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "unit"
+      ]
+    },
+    "dimensions": {
+      "type": "object",
+      "description": "Product dimensions",
+      "properties": {
+        "length": {
+          "type": "number",
+          "minimum": 0
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "in",
+            "cm"
+          ]
+        }
+      },
+      "required": [
+        "length",
+        "width",
+        "height",
+        "unit"
+      ]
+    },
+    "specifications": {
+      "type": "object",
+      "description": "Product specifications as key-value pairs",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "examples": [
+        {
+          "Organic": "Yes",
+          "Fat Content": "Whole",
+          "Volume": "1 Gallon"
+        }
+      ]
+    },
+    "reviews": {
+      "type": "object",
+      "description": "Product review summary",
+      "properties": {
+        "averageRating": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5,
+          "examples": [
+            4.5
+          ]
+        },
+        "totalReviews": {
+          "type": "integer",
+          "minimum": 0,
+          "examples": [
+            234
+          ]
+        },
+        "ratingDistribution": {
+          "type": "object",
+          "properties": {
+            "1": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "2": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "3": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "4": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "5": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "availability": {
+      "type": "object",
+      "description": "Product availability information",
+      "properties": {
+        "onlineAvailable": {
+          "type": "boolean",
+          "description": "Available for online purchase"
+        },
+        "storeAvailable": {
+          "type": "boolean",
+          "description": "Available in physical stores"
+        },
+        "nearbyStores": {
+          "type": "array",
+          "description": "Nearby stores with availability",
+          "items": {
+            "$ref": "#/definitions/StoreAvailability"
+          }
+        }
+      }
+    },
+    "pricing": {
+      "type": "object",
+      "description": "Detailed pricing information",
+      "properties": {
+        "currentPrice": {
+          "type": "number",
+          "minimum": 0
+        },
+        "originalPrice": {
+          "type": "number",
+          "minimum": 0
+        },
+        "onSale": {
+          "type": "boolean"
+        },
+        "discountPercentage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "saleStartDate": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "saleEndDate": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Additional metadata",
+      "properties": {
+        "walmartUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "Link to product on walmart.com"
+        },
+        "lastSyncedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last time data was synced from Walmart"
+        },
+        "syncSource": {
+          "type": "string",
+          "description": "Source of the sync (API, manual, etc.)"
+        }
+      }
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when record was created in our system"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when record was last updated"
+    }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "StoreAvailability": {
+      "type": "object",
+      "required": [
+        "storeId",
+        "storeName",
+        "inStock"
+      ],
+      "properties": {
+        "storeId": {
+          "type": "string",
+          "description": "Walmart store identifier"
+        },
+        "storeName": {
+          "type": "string",
+          "description": "Store name"
+        },
+        "address": {
+          "type": "string",
+          "description": "Store address"
+        },
+        "distance": {
+          "type": "number",
+          "description": "Distance from user location in miles",
+          "minimum": 0
+        },
+        "inStock": {
+          "type": "boolean",
+          "description": "Whether product is in stock at this store"
+        },
+        "quantity": {
+          "type": "integer",
+          "description": "Available quantity at store",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "id": "walmart-12345",
+      "walmartSku": "12345",
+      "name": "Organic Whole Milk",
+      "description": "Fresh organic whole milk from pasture-raised cows",
+      "price": 4.99,
+      "currency": "USD",
+      "inStock": true,
+      "stockQuantity": 50,
+      "imageUrl": "https://i5.walmartimages.com/image.jpg",
+      "category": "Dairy",
+      "categoryPath": [
+        "Food",
+        "Dairy",
+        "Milk"
+      ],
+      "brand": "Horizon",
+      "upc": "012345678905",
+      "weight": {
+        "value": 8.6,
+        "unit": "lb"
+      },
+      "specifications": {
+        "Organic": "Yes",
+        "Fat Content": "Whole",
+        "Volume": "1 Gallon"
+      },
+      "reviews": {
+        "averageRating": 4.5,
+        "totalReviews": 234
+      },
+      "availability": {
+        "onlineAvailable": true,
+        "storeAvailable": true
+      },
+      "pricing": {
+        "currentPrice": 4.99,
+        "originalPrice": 5.99,
+        "onSale": true,
+        "discountPercentage": 16.7
+      },
+      "createdAt": "2025-01-01T00:00:00Z",
+      "updatedAt": "2025-01-01T12:00:00Z"
+    }
+  ]
+}
